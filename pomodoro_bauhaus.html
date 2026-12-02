@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pomodoro — Bauhaus Studio</title>
+  <style>
+    :root {
+      --bg: #F9F6EE;
+      --ink: #111111;
+      --blue: #1D4ED8;
+      --yellow: #EAB308;
+      --red: #DC2626;
+      --border: 2px solid #111111;
+      --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    html.black-lock, body.black-lock {
+      overflow: hidden !important;
+      height: 100dvh !important;
+      width: 100vw !important;
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      border-left: var(--border);
+      border-right: var(--border);
+      background: var(--bg);
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    /* Top Header (Single Compact Row) */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: var(--border);
+      background: var(--bg);
+      height: 54px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon-box {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: var(--border);
+      background: var(--yellow);
+      flex-shrink: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-left: var(--border);
+      padding: 0 18px;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(17, 17, 17, 0.06);
+    }
+
+    .nav-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .nav-btn.gear-btn {
+      width: 54px;
+      padding: 0;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-panel {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    /* Phase & Quick Mode Strip */
+    .phase-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: var(--border);
+      background: #F2EFE6;
+      padding: 8px 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .phase-status {
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phase-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--red);
+      border: 1.5px solid var(--ink);
+      display: inline-block;
+    }
+
+    .phase-pills {
+      display: flex;
+      gap: 4px;
+    }
+
+    .pill-btn {
+      border: 1.5px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .pill-btn.active {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .pill-btn.black-trigger {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Clock Hero Section */
+    .clock-stage {
+      padding: 24px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-bottom: var(--border);
+      position: relative;
+    }
+
+    .clock-display-wrap {
+      min-height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* 4 Clock Styles */
+    .clock-minimal {
+      font-size: clamp(4.2rem, 15vw, 6.2rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-flip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flip-card {
+      background: var(--ink);
+      color: var(--bg);
+      font-size: clamp(3.2rem, 11vw, 4.8rem);
+      font-weight: 900;
+      padding: 12px 16px;
+      border: var(--border);
+      position: relative;
+      line-height: 1;
+    }
+
+    .flip-card::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: var(--bg);
+      opacity: 0.35;
+    }
+
+    .flip-sep {
+      font-size: 3rem;
+      font-weight: 900;
+    }
+
+    .clock-ring {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clock-ring svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .clock-ring-text {
+      font-size: 2.35rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-terminal {
+      font-family: var(--font-mono);
+      font-size: clamp(2.8rem, 10vw, 4.4rem);
+      font-weight: 800;
+      background: var(--ink);
+      color: var(--yellow);
+      padding: 14px 22px;
+      border: var(--border);
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 4 Progressive Tomatoes Row */
+    .tomato-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .tomato-item {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Primary Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      border-bottom: var(--border);
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #FFFFFF;
+      border: none;
+      padding: 16px 20px;
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .btn-primary:hover {
+      background: #B91C1C;
+    }
+
+    .btn-primary.running {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .btn-sec {
+      background: var(--bg);
+      color: var(--ink);
+      border: none;
+      border-left: var(--border);
+      padding: 0 16px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .btn-sec:hover {
+      background: rgba(17, 17, 17, 0.07);
+    }
+
+    /* 4 Clock Style Selector */
+    .style-selector-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: var(--border);
+    }
+
+    .style-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: none;
+      border-right: var(--border);
+      padding: 11px 6px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .style-btn:last-child {
+      border-right: none;
+    }
+
+    .style-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Session Topic Section */
+    .topic-section {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topic-input-box {
+      display: flex;
+      border: var(--border);
+      background: #FFFFFF;
+    }
+
+    .topic-input-box.hidden {
+      display: none;
+    }
+
+    .topic-input {
+      flex: 1;
+      border: none;
+      padding: 12px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: transparent;
+      outline: none;
+    }
+
+    .topic-submit-btn {
+      background: var(--blue);
+      color: #FFFFFF;
+      border: none;
+      border-left: var(--border);
+      padding: 0 18px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .active-session-card {
+      display: none;
+      border: var(--border);
+      background: var(--blue);
+      color: #FFFFFF;
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .active-session-card.visible {
+      display: flex;
+    }
+
+    .active-session-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .active-session-title {
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .session-card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-bauhaus-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .subtasks-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .subtask-chip {
+      background: var(--yellow);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .subtask-chip.selected {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .recent-topics-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .recent-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    .recent-chip {
+      border: 1.5px solid var(--ink);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .recent-chip:hover {
+      background: var(--yellow);
+    }
+
+    /* Bottom Primary Color Bar (Flush at bottom, no text) */
+    .bauhaus-bottom-bar {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr;
+      height: 14px;
+      border-top: var(--border);
+      flex-shrink: 0;
+      margin-top: auto;
+    }
+
+    .bar-blue { background: var(--blue); border-right: var(--border); }
+    .bar-yellow { background: var(--yellow); border-right: var(--border); }
+    .bar-red { background: var(--red); }
+
+    /* History & Forgetting Curve View */
+    .history-section {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: var(--border);
+    }
+
+    .stat-box {
+      padding: 14px;
+      background: #FFFFFF;
+    }
+
+    .stat-box:first-child {
+      border-right: var(--border);
+    }
+
+    .stat-val {
+      font-size: 1.8rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .bauhaus-box {
+      border: var(--border);
+      background: #FFFFFF;
+      padding: 14px;
+    }
+
+    .box-title {
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart-14 {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 4px;
+      height: 110px;
+      align-items: end;
+      border-bottom: var(--border);
+      padding-bottom: 4px;
+    }
+
+    .chart-bar {
+      width: 100%;
+      min-height: 4px;
+      border: 1.5px solid var(--ink);
+      transition: height 0.2s;
+    }
+
+    .chart-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .review-list, .session-table {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1.5px solid var(--ink);
+      padding: 8px 10px;
+      background: var(--bg);
+      gap: 8px;
+    }
+
+    .review-badge {
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      text-transform: uppercase;
+    }
+
+    .review-badge.upcoming {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .session-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--ink);
+      padding: 8px 0;
+      gap: 8px;
+    }
+
+    .session-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.75);
+      z-index: 5000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg);
+      border: var(--border);
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: var(--border);
+      background: var(--yellow);
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .setting-input {
+      width: 74px;
+      border: var(--border);
+      padding: 6px 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: #FFFFFF;
+      text-align: center;
+    }
+
+    /* PITCH-BLACK IMMERSIVE STUDY SCREEN */
+    .black-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: #000000;
+      color: #F9F6EE;
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      transition: all 0.25s ease;
+    }
+
+    .black-screen.active {
+      display: flex;
+    }
+
+    .black-top-controls {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: opacity 0.3s ease;
+      z-index: 10;
+    }
+
+    .black-screen.idle-hide .black-top-controls {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .black-screen.touch-locked .black-top-controls {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .black-topic-tag {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(249, 246, 238, 0.65);
+    }
+
+    .black-btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .black-ctrl-btn {
+      background: #111111;
+      color: #F9F6EE;
+      border: 1.5px solid rgba(249, 246, 238, 0.35);
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .black-center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 0 16px;
+      transition: transform 0.25s ease;
+    }
+
+    /* Giant Clocks in Pitch-Black Screen */
+    .black-screen .clock-minimal {
+      font-size: clamp(5.5rem, 22vw, 13rem);
+      color: #F9F6EE;
+    }
+
+    .black-screen .flip-card {
+      background: #141414;
+      color: #F9F6EE;
+      border-color: rgba(249, 246, 238, 0.35);
+      font-size: clamp(4.2rem, 17vw, 10rem);
+      padding: 18px 24px;
+    }
+
+    .black-screen .clock-ring {
+      width: clamp(230px, 52vw, 340px);
+      height: clamp(230px, 52vw, 340px);
+    }
+
+    .black-screen .clock-ring-text {
+      font-size: clamp(3rem, 11vw, 5.2rem);
+      color: #F9F6EE;
+    }
+
+    .black-screen .clock-terminal {
+      background: #0A0A0A;
+      color: var(--yellow);
+      border-color: rgba(234, 179, 8, 0.45);
+      font-size: clamp(3.6rem, 15vw, 9rem);
+    }
+
+    .black-screen .tomato-row {
+      margin-top: 24px;
+      gap: 18px;
+    }
+
+    .black-screen .tomato-item {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* Landscape orientation scaling in Black Screen so tomatoes never clip */
+    @media (orientation: landscape) {
+      .black-screen .clock-minimal {
+        font-size: clamp(4.8rem, 34vh, 14rem);
+      }
+      .black-screen .flip-card {
+        font-size: clamp(3.6rem, 26vh, 10rem);
+        padding: 10px 18px;
+      }
+      .black-screen .clock-ring {
+        width: clamp(160px, 44vh, 300px);
+        height: clamp(160px, 44vh, 300px);
+      }
+      .black-screen .clock-ring-text {
+        font-size: clamp(2.2rem, 12vh, 4.5rem);
+      }
+      .black-screen .clock-terminal {
+        font-size: clamp(3.2rem, 24vh, 9rem);
+        padding: 10px 20px;
+      }
+      .black-screen .tomato-row {
+        margin-top: 12px;
+        gap: 14px;
+      }
+      .black-screen .tomato-item {
+        width: 32px;
+        height: 32px;
+      }
+      .black-lock-btn {
+        bottom: 12px !important;
+      }
+    }
+
+    /* Minimalist Circular Padlock Button (48px, icon only, SVG ring fill on hold) */
+    .black-lock-btn {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50% !important;
+      background: rgba(255, 255, 255, 0.06);
+      border: none;
+      color: rgba(249, 246, 238, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+      padding: 0;
+    }
+
+    .black-screen.touch-locked .black-lock-btn {
+      background: rgba(220, 38, 38, 0.16);
+      color: #F9F6EE;
+    }
+
+    .lock-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 48px;
+      height: 48px;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .lock-ring-svg circle {
+      border-radius: 50% !important;
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--bg);
+      border: var(--border);
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 10000;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Compact Navigation Bar -->
+    <header class="topbar">
+      <div class="brand-icon-box" title="Pomodoro">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="18" r="10.5" fill="#DC2626" stroke="#111111" stroke-width="2.4"/>
+          <path d="M16 7.5L12.5 4.5M16 7.5L19.5 4.5M16 7.5V3.5" stroke="#111111" stroke-width="2.4" stroke-linecap="square"/>
+        </svg>
+      </div>
+      <nav class="nav-actions">
+        <button class="nav-btn active" id="navEnfoque" type="button">Enfoque</button>
+        <button class="nav-btn" id="navHistorial" type="button">Historial</button>
+        <button class="nav-btn gear-btn" id="navAjustes" type="button" aria-label="Ajustes" title="Ajustes">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ENFOQUE VIEW -->
+      <section class="view-panel active" id="viewEnfoque">
+        <div class="phase-strip">
+          <div class="phase-status">
+            <span class="phase-dot" id="phaseDot"></span>
+            <span id="phaseLabel">BLOQUE 1/4 • ESTUDIO</span>
+          </div>
+          <div class="phase-pills">
+            <button class="pill-btn active" data-phase="study" type="button">Estudio</button>
+            <button class="pill-btn" data-phase="short" type="button">Corto</button>
+            <button class="pill-btn" data-phase="long" type="button">Largo</button>
+            <button class="pill-btn black-trigger" id="btnOpenBlack" type="button" title="Pantalla Negra">⬛ Negra</button>
+          </div>
+        </div>
+
+        <div class="clock-stage">
+          <div class="clock-display-wrap" id="mainClockContainer">
+            <div class="clock-minimal">25:00</div>
+          </div>
+          <div class="tomato-row" id="mainTomatoRow"></div>
+        </div>
+
+        <div class="controls-grid">
+          <button class="btn-primary" id="btnStartPause" type="button">EMPEZAR</button>
+          <button class="btn-sec" id="btnReset" type="button">Reiniciar</button>
+          <button class="btn-sec" id="btnSkip" type="button">Saltar</button>
+        </div>
+
+        <div class="style-selector-bar" id="clockStyleBar">
+          <button class="style-btn active" data-style="minimal" type="button">Minimal</button>
+          <button class="style-btn" data-style="flip" type="button">Flip</button>
+          <button class="style-btn" data-style="ring" type="button">Anillo</button>
+          <button class="style-btn" data-style="terminal" type="button">Terminal</button>
+        </div>
+
+        <div class="topic-section">
+          <form class="topic-input-box" id="topicForm">
+            <input
+              type="text"
+              class="topic-input"
+              id="topicInput"
+              placeholder="¿Qué vas a estudiar? (Pulsa Intro)"
+              autocomplete="off"
+            />
+            <button class="topic-submit-btn" type="submit" title="Confirmar">↵</button>
+          </form>
+
+          <div class="active-session-card" id="activeSessionCard">
+            <div class="active-session-header">
+              <div class="active-session-title" id="activeSessionTitle">Sesión General</div>
+              <div class="session-card-actions">
+                <button class="mini-bauhaus-btn" id="btnAddSubtask" type="button">+ Bloque</button>
+                <button class="mini-bauhaus-btn" id="btnNewTopic" type="button">Cambiar</button>
+              </div>
+            </div>
+            <div class="subtasks-list" id="subtasksList"></div>
+          </div>
+
+          <div class="recent-topics-wrap" id="recentTopicsWrap"></div>
+        </div>
+      </section>
+
+      <!-- HISTORIAL VIEW -->
+      <section class="view-panel" id="viewHistorial">
+        <div class="history-section">
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-val" id="statTodayMin">0 min</div>
+              <div class="stat-lbl">Estudiado hoy</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statTodayTomatoes">0</div>
+              <div class="stat-lbl">Tomates hoy</div>
+            </div>
+          </div>
+
+          <div class="bauhaus-box">
+            <div class="box-title">
+              <span>Evolución (Últimos 14 días)</span>
+              <span id="statTotalMin">0 min total</span>
+            </div>
+            <div class="chart-14" id="chart14Container"></div>
+            <div class="chart-labels">
+              <span>Hace 14 días</span>
+              <span>Hoy</span>
+            </div>
+          </div>
+
+          <div class="bauhaus-box">
+            <div class="box-title">
+              <span>Curva del Olvido (+1d, 3d, 7d, 15d, 30d)</span>
+            </div>
+            <div class="review-list" id="reviewList"></div>
+          </div>
+
+          <div class="bauhaus-box">
+            <div class="box-title">
+              <span>Historial de Sesiones</span>
+            </div>
+            <div class="session-table" id="sessionTable"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Flush Primary Color Bar (No Text) -->
+    <div class="bauhaus-bottom-bar">
+      <div class="bar-blue"></div>
+      <div class="bar-yellow"></div>
+      <div class="bar-red"></div>
+    </div>
+  </div>
+
+  <!-- PITCH-BLACK IMMERSIVE STUDY OVERLAY -->
+  <div class="black-screen" id="blackScreen">
+    <div class="black-top-controls" id="blackTopControls">
+      <div class="black-topic-tag" id="blackTopicTag">ESTUDIO • BLOQUE 1/4</div>
+      <div class="black-btn-group">
+        <button class="black-ctrl-btn" id="blackPauseBtn" type="button">Pausar</button>
+        <button class="black-ctrl-btn" id="blackSkipBtn" type="button">Saltar</button>
+        <button class="black-ctrl-btn" id="blackExitBtn" type="button">Salir</button>
+      </div>
+    </div>
+
+    <div class="black-center-stage">
+      <div class="clock-display-wrap" id="blackClockContainer"></div>
+      <div class="tomato-row" id="blackTomatoRow"></div>
+    </div>
+
+    <!-- Minimalist 48px Circular Padlock Button -->
+    <button class="black-lock-btn" id="blackLockBtn" type="button" aria-label="Bloquear pantalla">
+      <svg class="lock-ring-svg" viewBox="0 0 48 48">
+        <circle
+          id="lockProgressCircle"
+          cx="24"
+          cy="24"
+          r="21"
+          fill="none"
+          stroke="#DC2626"
+          stroke-width="3.5"
+          stroke-dasharray="131.95"
+          stroke-dashoffset="131.95"
+        />
+      </svg>
+      <svg id="lockIconSvg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <rect x="5" y="11" width="14" height="10"/>
+        <path d="M8 11V7a4 4 0 0 1 7.5-2"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>Ajustes</span>
+        <button class="mini-bauhaus-btn" id="btnCloseSettings" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <label for="setStudyMin">Estudio (minutos)</label>
+          <input class="setting-input" id="setStudyMin" type="number" min="1" max="120" value="25" />
+        </div>
+        <div class="setting-row">
+          <label for="setShortMin">Descanso corto (minutos)</label>
+          <input class="setting-input" id="setShortMin" type="number" min="1" max="60" value="5" />
+        </div>
+        <div class="setting-row">
+          <label for="setLongMin">Descanso largo (minutos)</label>
+          <input class="setting-input" id="setLongMin" type="number" min="1" max="90" value="15" />
+        </div>
+        <div class="setting-row">
+          <label for="setAutoBlack">Entrar en Pantalla Negra al empezar</label>
+          <input id="setAutoBlack" type="checkbox" checked />
+        </div>
+        <div class="setting-row">
+          <label for="setAutoCycle">Ciclo Pomodoro automático continuo</label>
+          <input id="setAutoCycle" type="checkbox" checked />
+        </div>
+        <div class="setting-row">
+          <label for="setSound">Avisos sonoros</label>
+          <input id="setSound" type="checkbox" checked />
+        </div>
+        <button class="btn-primary" id="btnSaveSettings" type="button" style="width:100%; padding:12px;">Guardar Ajustes</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+          <button class="mini-bauhaus-btn" id="btnExportJson" type="button" style="padding:10px;">Exportar JSON</button>
+          <button class="mini-bauhaus-btn" id="btnClearData" type="button" style="padding:10px;">Borrar Datos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'pomodoro_bauhaus_v1';
+
+      const defaultState = {
+        settings: {
+          studyMin: 25,
+          shortMin: 5,
+          longMin: 15,
+          autoBlack: true,
+          autoCycle: true,
+          sound: true
+        },
+        clockStyle: 'minimal',
+        activeTopic: '',
+        subtasks: [],
+        activeSubtask: '',
+        inputMode: 'topic', // 'topic' | 'subtask'
+        sessions: [], // { id, date, topic, subtask, minutes, tomatoes }
+        reviews: []   // { id, topic, createdDate, intervals: [1,3,7,15,30], completedSteps: [] }
+      };
+
+      let appState = loadState();
+
+      let timer = {
+        phase: 'study', // 'study' | 'short' | 'long'
+        blockIndex: 0,  // 0..3 (4 blocks per Pomodoro cycle)
+        totalSeconds: appState.settings.studyMin * 60,
+        remainingSeconds: appState.settings.studyMin * 60,
+        isRunning: false,
+        intervalId: null,
+        blackActive: false,
+        touchLocked: false,
+        wakeLock: null,
+        idleTimeout: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(defaultState)),
+            ...parsed,
+            settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toastMsg');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function playChime() {
+        if (!appState.settings.sound) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.14);
+            gain.gain.setValueAtTime(0.18, now + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.14);
+            osc.stop(now + i * 0.14 + 0.46);
+          });
+        } catch (e) {}
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function buildClockHTML(style, sec, totalSec, isBlack) {
+        const text = formatMMSS(sec);
+        const [mm, ss] = text.split(':');
+        if (style === 'flip') {
+          return `
+            <div class="clock-flip">
+              <div class="flip-card">${mm}</div>
+              <div class="flip-sep">:</div>
+              <div class="flip-card">${ss}</div>
+            </div>`;
+        }
+        if (style === 'ring') {
+          const pct = totalSec > 0 ? Math.max(0, Math.min(1, sec / totalSec)) : 0;
+          const r = 74;
+          const c = 2 * Math.PI * r;
+          const offset = c * (1 - pct);
+          const trackColor = isBlack ? 'rgba(249,246,238,0.18)' : 'rgba(17,17,17,0.14)';
+          const strokeColor = timer.phase === 'study' ? '#DC2626' : '#1D4ED8';
+          return `
+            <div class="clock-ring">
+              <svg viewBox="0 0 170 170">
+                <circle cx="85" cy="85" r="${r}" fill="none" stroke="${trackColor}" stroke-width="10"/>
+                <circle cx="85" cy="85" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="10"
+                  stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
+              </svg>
+              <div class="clock-ring-text">${text}</div>
+            </div>`;
+        }
+        if (style === 'terminal') {
+          return `<div class="clock-terminal">[${text}]</div>`;
+        }
+        return `<div class="clock-minimal">${text}</div>`;
+      }
+
+      function buildTomatoesHTML(isBlack) {
+        const stroke = isBlack ? '#F9F6EE' : '#111111';
+        let activeProgress = 0;
+        if (timer.phase === 'study' && timer.totalSeconds > 0) {
+          activeProgress = Math.max(0, Math.min(1, 1 - timer.remainingSeconds / timer.totalSeconds));
+        }
+
+        let html = '';
+        for (let i = 0; i < 4; i++) {
+          let fillPct = 0;
+          if (i < timer.blockIndex) {
+            fillPct = 1;
+          } else if (i === timer.blockIndex && timer.phase === 'study') {
+            fillPct = activeProgress;
+          }
+          const clipId = `tomClip_${isBlack ? 'b' : 'm'}_${i}`;
+          const yTop = 29 - fillPct * 21; // circle spans y=8 to y=29
+          html += `
+            <div class="tomato-item">
+              <svg viewBox="0 0 32 32" width="100%" height="100%">
+                <defs>
+                  <clipPath id="${clipId}">
+                    <rect x="0" y="${yTop.toFixed(2)}" width="32" height="32"/>
+                  </clipPath>
+                </defs>
+                <circle cx="16" cy="18.5" r="10.5" fill="none" stroke="${stroke}" stroke-width="2.2"/>
+                <circle cx="16" cy="18.5" r="10.5" fill="#DC2626" clip-path="url(#${clipId})"/>
+                ${fillPct > 0 && fillPct < 1 ? `<line x1="6" y1="${yTop.toFixed(2)}" x2="26" y2="${yTop.toFixed(2)}" stroke="#EAB308" stroke-width="2" clip-path="url(#${clipId})"/>` : ''}
+                <path d="M16 8L12.5 5M16 8L19.5 5M16 8V4" stroke="${stroke}" stroke-width="2.2" stroke-linecap="square"/>
+              </svg>
+            </div>`;
+        }
+        return html;
+      }
+
+      function renderClockAndTomatoes() {
+        const mainClock = document.getElementById('mainClockContainer');
+        const blackClock = document.getElementById('blackClockContainer');
+        const mainTom = document.getElementById('mainTomatoRow');
+        const blackTom = document.getElementById('blackTomatoRow');
+
+        if (mainClock) {
+          mainClock.innerHTML = buildClockHTML(appState.clockStyle, timer.remainingSeconds, timer.totalSeconds, false);
+        }
+        if (blackClock) {
+          blackClock.innerHTML = buildClockHTML(appState.clockStyle, timer.remainingSeconds, timer.totalSeconds, true);
+        }
+        if (mainTom) mainTom.innerHTML = buildTomatoesHTML(false);
+        if (blackTom) blackTom.innerHTML = buildTomatoesHTML(true);
+
+        const phaseLabel = document.getElementById('phaseLabel');
+        const phaseDot = document.getElementById('phaseDot');
+        const blackTopicTag = document.getElementById('blackTopicTag');
+
+        const phaseName = timer.phase === 'study' ? 'ESTUDIO' : (timer.phase === 'short' ? 'DESCANSO CORTO' : 'DESCANSO LARGO');
+        const blockStr = `BLOQUE ${Math.min(4, timer.blockIndex + 1)}/4 • ${phaseName}`;
+        if (phaseLabel) phaseLabel.textContent = blockStr;
+        if (phaseDot) {
+          phaseDot.style.background = timer.phase === 'study' ? '#DC2626' : (timer.phase === 'short' ? '#EAB308' : '#1D4ED8');
+        }
+        if (blackTopicTag) {
+          const topicDisplay = getDisplayTopic();
+          blackTopicTag.textContent = topicDisplay ? `${topicDisplay} • ${blockStr}` : blockStr;
+        }
+
+        document.querySelectorAll('.pill-btn[data-phase]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.phase === timer.phase);
+        });
+
+        const btnStart = document.getElementById('btnStartPause');
+        const blackPause = document.getElementById('blackPauseBtn');
+        if (btnStart) {
+          btnStart.textContent = timer.isRunning ? 'PAUSAR' : 'EMPEZAR';
+          btnStart.classList.toggle('running', timer.isRunning);
+        }
+        if (blackPause) {
+          blackPause.textContent = timer.isRunning ? 'Pausar' : 'Reanudar';
+        }
+      }
+
+      function getDisplayTopic() {
+        if (!appState.activeTopic) return '';
+        if (appState.activeSubtask) return `${appState.activeTopic} — ${appState.activeSubtask}`;
+        return appState.activeTopic;
+      }
+
+      function setPhase(phase, resetClock = true) {
+        timer.phase = phase;
+        const mins = phase === 'study'
+          ? appState.settings.studyMin
+          : (phase === 'short' ? appState.settings.shortMin : appState.settings.longMin);
+        timer.totalSeconds = mins * 60;
+        if (resetClock) {
+          timer.remainingSeconds = timer.totalSeconds;
+        }
+        renderClockAndTomatoes();
+      }
+
+      function completeCurrentPhase() {
+        playChime();
+        if (timer.phase === 'study') {
+          // Record completed Pomodoro block
+          const topic = appState.activeTopic || 'Estudio libre';
+          const mins = appState.settings.studyMin;
+          appState.sessions.unshift({
+            id: Date.now(),
+            date: todayISO(),
+            topic: topic,
+            subtask: appState.activeSubtask || '',
+            minutes: mins,
+            tomatoes: 1
+          });
+          registerForgettingCurve(topic);
+          saveState();
+
+          timer.blockIndex++;
+          if (timer.blockIndex >= 4) {
+            showToast('¡Ciclo de 4 tomates completado! Descanso largo.');
+            setPhase('long', true);
+          } else {
+            showToast(`Tomate ${timer.blockIndex}/4 completado. Descanso corto.`);
+            setPhase('short', true);
+          }
+        } else {
+          // Break ended
+          if (timer.phase === 'long') {
+            timer.blockIndex = 0;
+          }
+          showToast('Descanso terminado. ¡A estudiar!');
+          setPhase('study', true);
+        }
+
+        if (!appState.settings.autoCycle) {
+          pauseTimer();
+        }
+        renderClockAndTomatoes();
+        renderHistory();
+      }
+
+      function startTimer() {
+        if (timer.isRunning) return;
+        timer.isRunning = true;
+        timer.intervalId = setInterval(() => {
+          if (timer.remainingSeconds > 1) {
+            timer.remainingSeconds--;
+            renderClockAndTomatoes();
+          } else {
+            timer.remainingSeconds = 0;
+            renderClockAndTomatoes();
+            completeCurrentPhase();
+          }
+        }, 1000);
+        renderClockAndTomatoes();
+
+        if (appState.settings.autoBlack && !timer.blackActive) {
+          openBlackScreen();
+        }
+      }
+
+      function pauseTimer() {
+        timer.isRunning = false;
+        clearInterval(timer.intervalId);
+        timer.intervalId = null;
+        renderClockAndTomatoes();
+      }
+
+      function resetTimer() {
+        pauseTimer();
+        timer.remainingSeconds = timer.totalSeconds;
+        renderClockAndTomatoes();
+      }
+
+      function skipPhase() {
+        completeCurrentPhase();
+      }
+
+      // Pitch-Black Screen + Wake Lock + Fullscreen decoupled from orientation changes
+      async function requestScreenLockResources() {
+        try {
+          if ('wakeLock' in navigator && !timer.wakeLock) {
+            timer.wakeLock = await navigator.wakeLock.request('screen');
+            timer.wakeLock.addEventListener('release', () => {
+              timer.wakeLock = null;
+            });
+          }
+        } catch (e) {}
+        try {
+          const el = document.documentElement;
+          if (!document.fullscreenElement && el.requestFullscreen) {
+            await el.requestFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      function releaseScreenLockResources() {
+        try {
+          if (timer.wakeLock) {
+            timer.wakeLock.release();
+            timer.wakeLock = null;
+          }
+        } catch (e) {}
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      function resetBlackIdle() {
+        const bs = document.getElementById('blackScreen');
+        if (!bs) return;
+        bs.classList.remove('idle-hide');
+        clearTimeout(timer.idleTimeout);
+        timer.idleTimeout = setTimeout(() => {
+          if (timer.blackActive && !timer.touchLocked) {
+            bs.classList.add('idle-hide');
+          }
+        }, 3000);
+      }
+
+      function openBlackScreen() {
+        timer.blackActive = true;
+        const bs = document.getElementById('blackScreen');
+        document.documentElement.classList.add('black-lock');
+        document.body.classList.add('black-lock');
+        if (bs) bs.classList.add('active');
+        renderClockAndTomatoes();
+        resetBlackIdle();
+        requestScreenLockResources();
+      }
+
+      function closeBlackScreen() {
+        timer.blackActive = false;
+        setTouchLocked(false);
+        const bs = document.getElementById('blackScreen');
+        document.documentElement.classList.remove('black-lock');
+        document.body.classList.remove('black-lock');
+        if (bs) bs.classList.remove('active', 'idle-hide');
+        clearTimeout(timer.idleTimeout);
+        releaseScreenLockResources();
+      }
+
+      function setTouchLocked(locked) {
+        timer.touchLocked = locked;
+        const bs = document.getElementById('blackScreen');
+        const iconSvg = document.getElementById('lockIconSvg');
+        if (bs) bs.classList.toggle('touch-locked', locked);
+        if (iconSvg) {
+          iconSvg.innerHTML = locked
+            ? '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+            : '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>';
+        }
+        if (!locked) resetBlackIdle();
+      }
+
+      function setupCircularLockButton() {
+        const btn = document.getElementById('blackLockBtn');
+        const circle = document.getElementById('lockProgressCircle');
+        if (!btn || !circle) return;
+
+        const circumference = 131.95;
+        const holdDuration = 1500;
+        let holdStart = null;
+        let rafId = null;
+
+        function resetRing() {
+          cancelAnimationFrame(rafId);
+          holdStart = null;
+          circle.style.strokeDashoffset = String(circumference);
+        }
+
+        function animateHold(ts) {
+          if (!holdStart) holdStart = ts;
+          const elapsed = ts - holdStart;
+          const progress = Math.min(1, elapsed / holdDuration);
+          circle.style.strokeDashoffset = String(circumference * (1 - progress));
+          if (progress >= 1) {
+            resetRing();
+            setTouchLocked(false);
+            showToast('Pantalla desbloqueada');
+          } else {
+            rafId = requestAnimationFrame(animateHold);
+          }
+        }
+
+        const onDown = (e) => {
+          e.stopPropagation();
+          if (!timer.touchLocked) {
+            setTouchLocked(true);
+            showToast('Toques bloqueados');
+          } else {
+            holdStart = null;
+            rafId = requestAnimationFrame(animateHold);
+          }
+        };
+
+        const onUp = (e) => {
+          e.stopPropagation();
+          if (timer.touchLocked) {
+            resetRing();
+          }
+        };
+
+        btn.addEventListener('pointerdown', onDown);
+        btn.addEventListener('pointerup', onUp);
+        btn.addEventListener('pointerleave', onUp);
+        btn.addEventListener('pointercancel', onUp);
+      }
+
+      // Topic & Subtask Management
+      function renderTopicUI() {
+        const form = document.getElementById('topicForm');
+        const input = document.getElementById('topicInput');
+        const card = document.getElementById('activeSessionCard');
+        const titleEl = document.getElementById('activeSessionTitle');
+        const subList = document.getElementById('subtasksList');
+        const recentWrap = document.getElementById('recentTopicsWrap');
+
+        if (appState.activeTopic) {
+          card.classList.add('visible');
+          titleEl.textContent = appState.activeTopic;
+          if (appState.inputMode === 'subtask') {
+            form.classList.remove('hidden');
+            input.placeholder = 'Añadir bloque interno (Pulsa Intro)...';
+          } else {
+            form.classList.add('hidden');
+          }
+        } else {
+          card.classList.remove('visible');
+          form.classList.remove('hidden');
+          input.placeholder = '¿Qué vas a estudiar? (Pulsa Intro)';
+        }
+
+        if (subList) {
+          subList.innerHTML = appState.subtasks.map(st => `
+            <button type="button" class="subtask-chip ${appState.activeSubtask === st ? 'selected' : ''}" data-sub="${st.replace(/"/g, '&quot;')}">
+              ▶ ${st}
+            </button>
+          `).join('');
+          subList.querySelectorAll('.subtask-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+              const val = chip.dataset.sub;
+              appState.activeSubtask = appState.activeSubtask === val ? '' : val;
+              saveState();
+              renderTopicUI();
+              renderClockAndTomatoes();
+            });
+          });
+        }
+
+        if (recentWrap) {
+          const uniqueTopics = [...new Set(appState.sessions.map(s => s.topic))].slice(0, 5);
+          if (uniqueTopics.length === 0) {
+            recentWrap.innerHTML = '';
+          } else {
+            recentWrap.innerHTML = '<span class="recent-label">Recientes:</span>' +
+              uniqueTopics.map(t => `<button type="button" class="recent-chip" data-topic="${t.replace(/"/g, '&quot;')}">${t}</button>`).join('');
+            recentWrap.querySelectorAll('.recent-chip').forEach(btn => {
+              btn.addEventListener('click', () => {
+                appState.activeTopic = btn.dataset.topic;
+                appState.subtasks = [];
+                appState.activeSubtask = '';
+                appState.inputMode = 'hidden';
+                saveState();
+                renderTopicUI();
+                renderClockAndTomatoes();
+              });
+            });
+          }
+        }
+      }
+
+      // Forgetting Curve & History
+      function registerForgettingCurve(topic) {
+        const exists = appState.reviews.find(r => r.topic.toLowerCase() === topic.toLowerCase());
+        if (!exists) {
+          appState.reviews.unshift({
+            id: Date.now(),
+            topic,
+            createdDate: todayISO(),
+            intervals: [1, 3, 7, 15, 30],
+            completedSteps: []
+          });
+        }
+      }
+
+      function daysBetween(isoA, isoB) {
+        const a = new Date(isoA + 'T00:00:00');
+        const b = new Date(isoB + 'T00:00:00');
+        return Math.round((b - a) / 86400000);
+      }
+
+      function renderHistory() {
+        const today = todayISO();
+        const todaySessions = appState.sessions.filter(s => s.date === today);
+        const todayMin = todaySessions.reduce((acc, s) => acc + s.minutes, 0);
+        const todayTom = todaySessions.reduce((acc, s) => acc + s.tomatoes, 0);
+        const totalMin = appState.sessions.reduce((acc, s) => acc + s.minutes, 0);
+
+        const elTodayMin = document.getElementById('statTodayMin');
+        const elTodayTom = document.getElementById('statTodayTomatoes');
+        const elTotalMin = document.getElementById('statTotalMin');
+        if (elTodayMin) elTodayMin.textContent = `${todayMin} min`;
+        if (elTodayTom) elTodayTom.textContent = String(todayTom);
+        if (elTotalMin) elTotalMin.textContent = `${totalMin} min total`;
+
+        // 14-day chart
+        const chartEl = document.getElementById('chart14Container');
+        if (chartEl) {
+          const days = [];
+          for (let i = 13; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            const mins = appState.sessions.filter(s => s.date === iso).reduce((a, b) => a + b.minutes, 0);
+            days.push({ iso, mins });
+          }
+          const maxMins = Math.max(25, ...days.map(d => d.mins));
+          const colors = ['#1D4ED8', '#EAB308', '#DC2626'];
+          chartEl.innerHTML = days.map((d, idx) => {
+            const hPct = Math.max(4, Math.round((d.mins / maxMins) * 100));
+            const bg = d.mins > 0 ? colors[idx % 3] : '#E5E2D9';
+            return `<div class="chart-bar" style="height:${hPct}%; background:${bg};" title="${d.iso}: ${d.mins} min"></div>`;
+          }).join('');
+        }
+
+        // Forgetting Curve List
+        const revEl = document.getElementById('reviewList');
+        if (revEl) {
+          const dueItems = [];
+          appState.reviews.forEach(rev => {
+            const elapsed = daysBetween(rev.createdDate, today);
+            rev.intervals.forEach(step => {
+              if (!rev.completedSteps.includes(step) && elapsed >= step - 1) {
+                dueItems.push({ revId: rev.id, topic: rev.topic, step, isDue: elapsed >= step });
+              }
+            });
+          });
+
+          if (dueItems.length === 0) {
+            revEl.innerHTML = '<div style="font-size:0.82rem; opacity:0.75;">No hay repasos pendientes hoy. Completa una sesión para programar repasos automáticos.</div>';
+          } else {
+            revEl.innerHTML = dueItems.slice(0, 8).map(item => `
+              <div class="review-item">
+                <div>
+                  <span class="review-badge ${item.isDue ? '' : 'upcoming'}">+${item.step}d</span>
+                  <strong style="font-size:0.85rem; margin-left:6px;">${item.topic}</strong>
+                </div>
+                <button type="button" class="mini-bauhaus-btn" data-rev="${item.revId}" data-step="${item.step}">Repasado ✓</button>
+              </div>
+            `).join('');
+
+            revEl.querySelectorAll('button[data-rev]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const rId = Number(btn.dataset.rev);
+                const st = Number(btn.dataset.step);
+                const target = appState.reviews.find(r => r.id === rId);
+                if (target && !target.completedSteps.includes(st)) {
+                  target.completedSteps.push(st);
+                  saveState();
+                  renderHistory();
+                  showToast('Repaso completado');
+                }
+              });
+            });
+          }
+        }
+
+        // Session Table
+        const tableEl = document.getElementById('sessionTable');
+        if (tableEl) {
+          if (appState.sessions.length === 0) {
+            tableEl.innerHTML = '<div style="font-size:0.82rem; opacity:0.75;">Aún no has registrado bloques de estudio.</div>';
+          } else {
+            tableEl.innerHTML = appState.sessions.slice(0, 20).map(s => `
+              <div class="session-row">
+                <div>
+                  <div style="font-weight:800; font-size:0.86rem;">${s.topic}${s.subtask ? ` • ${s.subtask}` : ''}</div>
+                  <div style="font-size:0.72rem; opacity:0.7;">${s.date} • ${s.minutes} min</div>
+                </div>
+                <div style="display:flex; gap:3px;">
+                  ${'<svg width="18" height="18" viewBox="0 0 32 32"><circle cx="16" cy="18.5" r="10.5" fill="#DC2626" stroke="#111" stroke-width="2.4"/><path d="M16 8L12.5 5M16 8L19.5 5M16 8V4" stroke="#111" stroke-width="2.4"/></svg>'.repeat(s.tomatoes)}
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      }
+
+      function bindAllEvents() {
+        // Navigation Tabs
+        const navEnfoque = document.getElementById('navEnfoque');
+        const navHistorial = document.getElementById('navHistorial');
+        const navAjustes = document.getElementById('navAjustes');
+        const viewEnfoque = document.getElementById('viewEnfoque');
+        const viewHistorial = document.getElementById('viewHistorial');
+
+        navEnfoque.addEventListener('click', () => {
+          navEnfoque.classList.add('active');
+          navHistorial.classList.remove('active');
+          viewEnfoque.classList.add('active');
+          viewHistorial.classList.remove('active');
+        });
+
+        navHistorial.addEventListener('click', () => {
+          navHistorial.classList.add('active');
+          navEnfoque.classList.remove('active');
+          viewHistorial.classList.add('active');
+          viewEnfoque.classList.remove('active');
+          renderHistory();
+        });
+
+        // Settings Modal
+        const modal = document.getElementById('settingsModal');
+        navAjustes.addEventListener('click', () => {
+          document.getElementById('setStudyMin').value = appState.settings.studyMin;
+          document.getElementById('setShortMin').value = appState.settings.shortMin;
+          document.getElementById('setLongMin').value = appState.settings.longMin;
+          document.getElementById('setAutoBlack').checked = appState.settings.autoBlack;
+          document.getElementById('setAutoCycle').checked = appState.settings.autoCycle;
+          document.getElementById('setSound').checked = appState.settings.sound;
+          modal.classList.add('open');
+        });
+
+        document.getElementById('btnCloseSettings').addEventListener('click', () => {
+          modal.classList.remove('open');
+        });
+
+        document.getElementById('btnSaveSettings').addEventListener('click', () => {
+          appState.settings.studyMin = Math.max(1, Number(document.getElementById('setStudyMin').value) || 25);
+          appState.settings.shortMin = Math.max(1, Number(document.getElementById('setShortMin').value) || 5);
+          appState.settings.longMin = Math.max(1, Number(document.getElementById('setLongMin').value) || 15);
+          appState.settings.autoBlack = document.getElementById('setAutoBlack').checked;
+          appState.settings.autoCycle = document.getElementById('setAutoCycle').checked;
+          appState.settings.sound = document.getElementById('setSound').checked;
+          saveState();
+          if (!timer.isRunning) {
+            setPhase(timer.phase, true);
+          }
+          modal.classList.remove('open');
+          showToast('Ajustes guardados');
+        });
+
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `pomodoro_backup_${todayISO()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('btnClearData').addEventListener('click', () => {
+          appState.sessions = [];
+          appState.reviews = [];
+          saveState();
+          renderHistory();
+          showToast('Historial borrado');
+        });
+
+        // Main Timer Controls
+        document.getElementById('btnStartPause').addEventListener('click', () => {
+          if (timer.isRunning) pauseTimer();
+          else startTimer();
+        });
+
+        document.getElementById('btnReset').addEventListener('click', resetTimer);
+        document.getElementById('btnSkip').addEventListener('click', skipPhase);
+
+        // Phase Pills
+        document.querySelectorAll('.pill-btn[data-phase]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pauseTimer();
+            setPhase(btn.dataset.phase, true);
+          });
+        });
+
+        // Clock Style Selector
+        document.querySelectorAll('.style-btn[data-style]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.clockStyle = btn.dataset.style;
+            saveState();
+            document.querySelectorAll('.style-btn').forEach(b => b.classList.toggle('active', b === btn));
+            renderClockAndTomatoes();
+          });
+        });
+
+        // Topic & Subtask Form
+        const topicForm = document.getElementById('topicForm');
+        const topicInput = document.getElementById('topicInput');
+        topicForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = topicInput.value.trim();
+          if (!val) return;
+          if (!appState.activeTopic || appState.inputMode === 'topic') {
+            appState.activeTopic = val;
+            appState.subtasks = [];
+            appState.activeSubtask = '';
+            appState.inputMode = 'hidden';
+          } else {
+            if (!appState.subtasks.includes(val)) {
+              appState.subtasks.push(val);
+            }
+            appState.activeSubtask = val;
+            appState.inputMode = 'hidden';
+          }
+          topicInput.value = '';
+          saveState();
+          renderTopicUI();
+          renderClockAndTomatoes();
+        });
+
+        document.getElementById('btnAddSubtask').addEventListener('click', () => {
+          appState.inputMode = 'subtask';
+          renderTopicUI();
+          topicInput.focus();
+        });
+
+        document.getElementById('btnNewTopic').addEventListener('click', () => {
+          appState.activeTopic = '';
+          appState.subtasks = [];
+          appState.activeSubtask = '';
+          appState.inputMode = 'topic';
+          saveState();
+          renderTopicUI();
+          renderClockAndTomatoes();
+          topicInput.focus();
+        });
+
+        // Black Screen Controls
+        document.getElementById('btnOpenBlack').addEventListener('click', openBlackScreen);
+        document.getElementById('blackExitBtn').addEventListener('click', closeBlackScreen);
+        document.getElementById('blackPauseBtn').addEventListener('click', () => {
+          if (timer.isRunning) pauseTimer();
+          else startTimer();
+        });
+        document.getElementById('blackSkipBtn').addEventListener('click', skipPhase);
+
+        const blackScreen = document.getElementById('blackScreen');
+        ['mousemove', 'pointerdown', 'touchstart'].forEach(evt => {
+          blackScreen.addEventListener(evt, () => {
+            if (timer.blackActive && !timer.touchLocked) {
+              resetBlackIdle();
+            }
+          }, { passive: true });
+        });
+
+        // Keep Black Screen active and re-request fullscreen/wakeLock smoothly on orientation change
+        window.addEventListener('resize', () => {
+          if (timer.blackActive) {
+            renderClockAndTomatoes();
+            requestScreenLockResources();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && timer.blackActive) {
+            if (timer.touchLocked) {
+              setTouchLocked(false);
+            } else {
+              closeBlackScreen();
+            }
+          }
+        });
+
+        setupCircularLockButton();
+      }
+
+      // Initialize UI
+      document.querySelectorAll('.style-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.style === appState.clockStyle);
+      });
+      bindAllEvents();
+      renderTopicUI();
+      renderClockAndTomatoes();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>

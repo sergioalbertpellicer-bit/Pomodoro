@@ -59,7 +59,7 @@
       }
     }
 
-    /* Top Header (Single Compact Row) */
+    /* Top Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -104,6 +104,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       transition: background 0.12s, color 0.12s;
     }
 
@@ -121,7 +122,16 @@
       padding: 0;
     }
 
-    /* Main Content Area */
+    .due-badge {
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      line-height: 1.2;
+    }
+
+    /* Main Content */
     .main-content {
       flex: 1;
       display: flex;
@@ -138,7 +148,7 @@
       display: flex;
     }
 
-    /* Phase & Quick Mode Strip */
+    /* Phase Strip */
     .phase-strip {
       display: flex;
       align-items: center;
@@ -520,7 +530,7 @@
       background: var(--yellow);
     }
 
-    /* Bottom Primary Color Bar (Flush at bottom, no text) */
+    /* Bottom Flush Primary Color Bar (No Text) */
     .bauhaus-bottom-bar {
       display: grid;
       grid-template-columns: 2fr 1.2fr 1fr;
@@ -739,16 +749,59 @@
       display: flex;
     }
 
+    /* Subtle Bauhaus Geometric Corner Accents in Pitch-Black Mode */
+    .corner-geo {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.26;
+      z-index: 1;
+    }
+
+    .corner-tl {
+      top: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      background: var(--blue);
+    }
+
+    .corner-tr {
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-top: 46px solid var(--yellow);
+      border-left: 46px solid transparent;
+    }
+
+    .corner-bl {
+      bottom: 14px;
+      left: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50% !important;
+      border: 3px solid var(--red);
+    }
+
+    .corner-br {
+      bottom: 0;
+      right: 0;
+      width: 52px;
+      height: 14px;
+      background: var(--blue);
+    }
+
     .black-top-controls {
       position: absolute;
       top: 18px;
-      left: 18px;
-      right: 18px;
+      left: 56px;
+      right: 56px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       transition: opacity 0.3s ease;
       z-index: 10;
+      gap: 10px;
     }
 
     .black-screen.idle-hide .black-top-controls {
@@ -762,24 +815,28 @@
     }
 
     .black-topic-tag {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: rgba(249, 246, 238, 0.65);
+      color: rgba(249, 246, 238, 0.7);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .black-btn-group {
       display: flex;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .black-ctrl-btn {
       background: #111111;
       color: #F9F6EE;
       border: 1.5px solid rgba(249, 246, 238, 0.35);
-      padding: 8px 12px;
-      font-size: 0.75rem;
+      padding: 7px 11px;
+      font-size: 0.74rem;
       font-weight: 800;
       text-transform: uppercase;
       cursor: pointer;
@@ -792,6 +849,7 @@
       justify-content: center;
       width: 100%;
       padding: 0 16px;
+      z-index: 5;
       transition: transform 0.25s ease;
     }
 
@@ -839,30 +897,30 @@
     /* Landscape orientation scaling in Black Screen so tomatoes never clip */
     @media (orientation: landscape) {
       .black-screen .clock-minimal {
-        font-size: clamp(4.8rem, 34vh, 14rem);
+        font-size: clamp(4.6rem, 32vh, 13rem);
       }
       .black-screen .flip-card {
-        font-size: clamp(3.6rem, 26vh, 10rem);
+        font-size: clamp(3.5rem, 24vh, 9.5rem);
         padding: 10px 18px;
       }
       .black-screen .clock-ring {
-        width: clamp(160px, 44vh, 300px);
-        height: clamp(160px, 44vh, 300px);
+        width: clamp(150px, 42vh, 280px);
+        height: clamp(150px, 42vh, 280px);
       }
       .black-screen .clock-ring-text {
-        font-size: clamp(2.2rem, 12vh, 4.5rem);
+        font-size: clamp(2.1rem, 11vh, 4.2rem);
       }
       .black-screen .clock-terminal {
-        font-size: clamp(3.2rem, 24vh, 9rem);
+        font-size: clamp(3rem, 22vh, 8.5rem);
         padding: 10px 20px;
       }
       .black-screen .tomato-row {
-        margin-top: 12px;
+        margin-top: 10px;
         gap: 14px;
       }
       .black-screen .tomato-item {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
       }
       .black-lock-btn {
         bottom: 12px !important;
@@ -890,7 +948,7 @@
     }
 
     .black-screen.touch-locked .black-lock-btn {
-      background: rgba(220, 38, 38, 0.16);
+      background: rgba(220, 38, 38, 0.18);
       color: #F9F6EE;
     }
 
@@ -943,7 +1001,10 @@
       </div>
       <nav class="nav-actions">
         <button class="nav-btn active" id="navEnfoque" type="button">Enfoque</button>
-        <button class="nav-btn" id="navHistorial" type="button">Historial</button>
+        <button class="nav-btn" id="navHistorial" type="button">
+          <span>Historial</span>
+          <span class="due-badge" id="dueNavBadge" style="display:none;">0</span>
+        </button>
         <button class="nav-btn gear-btn" id="navAjustes" type="button" aria-label="Ajustes" title="Ajustes">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
             <circle cx="12" cy="12" r="3"/>
@@ -1069,6 +1130,12 @@
 
   <!-- PITCH-BLACK IMMERSIVE STUDY OVERLAY -->
   <div class="black-screen" id="blackScreen">
+    <!-- Subtle Geometric Bauhaus Accents in the 4 Corners -->
+    <div class="corner-geo corner-tl"></div>
+    <div class="corner-geo corner-tr"></div>
+    <div class="corner-geo corner-bl"></div>
+    <div class="corner-geo corner-br"></div>
+
     <div class="black-top-controls" id="blackTopControls">
       <div class="black-topic-tag" id="blackTopicTag">ESTUDIO • BLOQUE 1/4</div>
       <div class="black-btn-group">
@@ -1165,16 +1232,16 @@
         activeTopic: '',
         subtasks: [],
         activeSubtask: '',
-        inputMode: 'topic', // 'topic' | 'subtask'
-        sessions: [], // { id, date, topic, subtask, minutes, tomatoes }
-        reviews: []   // { id, topic, createdDate, intervals: [1,3,7,15,30], completedSteps: [] }
+        inputMode: 'topic',
+        sessions: [],
+        reviews: []
       };
 
       let appState = loadState();
 
       let timer = {
-        phase: 'study', // 'study' | 'short' | 'long'
-        blockIndex: 0,  // 0..3 (4 blocks per Pomodoro cycle)
+        phase: 'study',
+        blockIndex: 0,
         totalSeconds: appState.settings.studyMin * 60,
         remainingSeconds: appState.settings.studyMin * 60,
         isRunning: false,
@@ -1298,7 +1365,7 @@
             fillPct = activeProgress;
           }
           const clipId = `tomClip_${isBlack ? 'b' : 'm'}_${i}`;
-          const yTop = 29 - fillPct * 21; // circle spans y=8 to y=29
+          const yTop = 29 - fillPct * 21;
           html += `
             <div class="tomato-item">
               <svg viewBox="0 0 32 32" width="100%" height="100%">
@@ -1383,7 +1450,6 @@
       function completeCurrentPhase() {
         playChime();
         if (timer.phase === 'study') {
-          // Record completed Pomodoro block
           const topic = appState.activeTopic || 'Estudio libre';
           const mins = appState.settings.studyMin;
           appState.sessions.unshift({
@@ -1406,7 +1472,6 @@
             setPhase('short', true);
           }
         } else {
-          // Break ended
           if (timer.phase === 'long') {
             timer.blockIndex = 0;
           }
@@ -1458,7 +1523,6 @@
         completeCurrentPhase();
       }
 
-      // Pitch-Black Screen + Wake Lock + Fullscreen decoupled from orientation changes
       async function requestScreenLockResources() {
         try {
           if ('wakeLock' in navigator && !timer.wakeLock) {
@@ -1591,7 +1655,6 @@
         btn.addEventListener('pointercancel', onUp);
       }
 
-      // Topic & Subtask Management
       function renderTopicUI() {
         const form = document.getElementById('topicForm');
         const input = document.getElementById('topicInput');
@@ -1654,7 +1717,6 @@
         }
       }
 
-      // Forgetting Curve & History
       function registerForgettingCurve(topic) {
         const exists = appState.reviews.find(r => r.topic.toLowerCase() === topic.toLowerCase());
         if (!exists) {
@@ -1688,7 +1750,6 @@
         if (elTodayTom) elTodayTom.textContent = String(todayTom);
         if (elTotalMin) elTotalMin.textContent = `${totalMin} min total`;
 
-        // 14-day chart
         const chartEl = document.getElementById('chart14Container');
         if (chartEl) {
           const days = [];
@@ -1708,19 +1769,29 @@
           }).join('');
         }
 
-        // Forgetting Curve List
+        const dueItems = [];
+        appState.reviews.forEach(rev => {
+          const elapsed = daysBetween(rev.createdDate, today);
+          rev.intervals.forEach(step => {
+            if (!rev.completedSteps.includes(step) && elapsed >= step - 1) {
+              dueItems.push({ revId: rev.id, topic: rev.topic, step, isDue: elapsed >= step });
+            }
+          });
+        });
+
+        const dueBadge = document.getElementById('dueNavBadge');
+        if (dueBadge) {
+          const dueNowCount = dueItems.filter(i => i.isDue).length;
+          if (dueNowCount > 0) {
+            dueBadge.style.display = 'inline-block';
+            dueBadge.textContent = String(dueNowCount);
+          } else {
+            dueBadge.style.display = 'none';
+          }
+        }
+
         const revEl = document.getElementById('reviewList');
         if (revEl) {
-          const dueItems = [];
-          appState.reviews.forEach(rev => {
-            const elapsed = daysBetween(rev.createdDate, today);
-            rev.intervals.forEach(step => {
-              if (!rev.completedSteps.includes(step) && elapsed >= step - 1) {
-                dueItems.push({ revId: rev.id, topic: rev.topic, step, isDue: elapsed >= step });
-              }
-            });
-          });
-
           if (dueItems.length === 0) {
             revEl.innerHTML = '<div style="font-size:0.82rem; opacity:0.75;">No hay repasos pendientes hoy. Completa una sesión para programar repasos automáticos.</div>';
           } else {
@@ -1750,7 +1821,6 @@
           }
         }
 
-        // Session Table
         const tableEl = document.getElementById('sessionTable');
         if (tableEl) {
           if (appState.sessions.length === 0) {
@@ -1772,7 +1842,6 @@
       }
 
       function bindAllEvents() {
-        // Navigation Tabs
         const navEnfoque = document.getElementById('navEnfoque');
         const navHistorial = document.getElementById('navHistorial');
         const navAjustes = document.getElementById('navAjustes');
@@ -1794,7 +1863,6 @@
           renderHistory();
         });
 
-        // Settings Modal
         const modal = document.getElementById('settingsModal');
         navAjustes.addEventListener('click', () => {
           document.getElementById('setStudyMin').value = appState.settings.studyMin;
@@ -1843,7 +1911,6 @@
           showToast('Historial borrado');
         });
 
-        // Main Timer Controls
         document.getElementById('btnStartPause').addEventListener('click', () => {
           if (timer.isRunning) pauseTimer();
           else startTimer();
@@ -1852,7 +1919,6 @@
         document.getElementById('btnReset').addEventListener('click', resetTimer);
         document.getElementById('btnSkip').addEventListener('click', skipPhase);
 
-        // Phase Pills
         document.querySelectorAll('.pill-btn[data-phase]').forEach(btn => {
           btn.addEventListener('click', () => {
             pauseTimer();
@@ -1860,7 +1926,6 @@
           });
         });
 
-        // Clock Style Selector
         document.querySelectorAll('.style-btn[data-style]').forEach(btn => {
           btn.addEventListener('click', () => {
             appState.clockStyle = btn.dataset.style;
@@ -1870,7 +1935,6 @@
           });
         });
 
-        // Topic & Subtask Form
         const topicForm = document.getElementById('topicForm');
         const topicInput = document.getElementById('topicInput');
         topicForm.addEventListener('submit', (e) => {
@@ -1912,7 +1976,6 @@
           topicInput.focus();
         });
 
-        // Black Screen Controls
         document.getElementById('btnOpenBlack').addEventListener('click', openBlackScreen);
         document.getElementById('blackExitBtn').addEventListener('click', closeBlackScreen);
         document.getElementById('blackPauseBtn').addEventListener('click', () => {
@@ -1930,7 +1993,6 @@
           }, { passive: true });
         });
 
-        // Keep Black Screen active and re-request fullscreen/wakeLock smoothly on orientation change
         window.addEventListener('resize', () => {
           if (timer.blackActive) {
             renderClockAndTomatoes();
@@ -1951,7 +2013,6 @@
         setupCircularLockButton();
       }
 
-      // Initialize UI
       document.querySelectorAll('.style-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.style === appState.clockStyle);
       });
